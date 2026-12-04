@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Uncertainties Matrix · Puget Sound Institute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#4B2E82; --navy-deep:#0E1F25; --teal:#4F9C93; --teal-dark:#356F68;
+    --shell:#F7F5EF; --shell-2:#EFEBE0; --ink:#1F2A2E; --ink-soft:#5B6B6E;
+    --amber:#C98A2E; --amber-deep:#9C6A1E; --line:#DCD5C4; --white:#FFFFFF; --radius:10px;
+    --shadow:0 1px 2px rgba(21,44,52,0.06), 0 6px 20px rgba(21,44,52,0.05);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--shell); color:var(--ink); font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+  a{color:inherit;}
+  .hidden{display:none !important;}
+  .skip-link{position:absolute; left:-999px; top:0; background:var(--white); color:var(--purple); padding:10px 16px; z-index:100;}
+  .skip-link:focus{left:8px; top:8px;}
+
+  header.site{background:linear-gradient(180deg,var(--purple) 0%, var(--navy-deep) 100%); color:var(--shell); padding:38px 24px 0;}
+  .header-inner{max-width:1080px; margin:0 auto;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--teal); margin:0 0 10px;}
+  h1.title{font-family:'Fraunces',serif; font-weight:600; font-size:clamp(28px,4.4vw,42px); line-height:1.08; margin:0 0 10px; letter-spacing:-0.01em;}
+  .subtitle{font-size:15px; color:#C7D6D2; max-width:640px; margin:0 0 14px; line-height:1.5;}
+  .updated-line{font-family:'IBM Plex Mono',monospace; font-size:12px; color:#9FB8B3; margin:0 0 14px; display:flex; align-items:center; gap:7px;}
+  .updated-dot{width:6px; height:6px; border-radius:50%; background:var(--teal); flex:0 0 auto;}
+  .header-nav{margin:0 0 26px;}
+  .header-link{display:inline-block; text-decoration:none; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.35); color:var(--shell); border-radius:100px; padding:6px 15px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.03em;}
+  .header-link:hover{border-color:var(--teal); background:rgba(255,255,255,0.16);}
+  .waterline{display:block; width:100%; height:10px;}
+  .waterline svg{display:block; width:100%; height:10px;}
+
+  main{max-width:1080px; margin:0 auto; padding:34px 24px 80px;}
+  .status-panel{text-align:center; padding:70px 20px; color:var(--ink-soft);}
+  .spinner{width:28px; height:28px; border:3px solid var(--line); border-top-color:var(--teal); border-radius:50%; margin:0 auto 18px; animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){.spinner{animation:none;}}
+  .status-panel .big{font-family:'Fraunces',serif; font-size:19px; color:var(--ink); margin-bottom:8px;}
+  .status-panel .detail{font-size:13.5px; max-width:520px; margin:0 auto; line-height:1.6;}
+
+  .landing-search{display:flex; gap:10px; margin-bottom:28px;}
+  .landing-search input{flex:1; min-width:0; padding:12px 16px; border:1px solid var(--line); border-radius:100px; font-family:'Inter',sans-serif; font-size:15px; background:var(--white); color:var(--ink); box-shadow:var(--shadow);}
+  .landing-search input:focus{outline:2px solid var(--teal); outline-offset:1px;}
+  .landing-search button{background:var(--purple); color:var(--shell); border:none; border-radius:100px; padding:0 22px; font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:0.03em; cursor:pointer;}
+  .landing-search button:hover{background:var(--navy-deep);}
+
+  .grid-intro{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:20px;}
+  .grid-intro h2{font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin:0;}
+  .grid-intro .count{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft);}
+  .card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;}
+  .item-card{background:var(--white); border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:var(--radius); padding:18px 18px 16px; text-decoration:none; color:inherit; display:flex; flex-direction:column; gap:14px; min-height:130px; box-shadow:var(--shadow); transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;}
+  .item-card:hover, .item-card:focus-visible{transform:translateY(-2px); border-top-color:var(--amber); box-shadow:0 4px 8px rgba(21,44,52,0.08), 0 14px 28px rgba(21,44,52,0.09); outline:none;}
+  .item-card:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+  .item-name{font-family:'Fraunces',serif; font-size:18px; font-weight:600; line-height:1.25; flex:1;}
+  .item-count{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft); display:flex; align-items:baseline; gap:6px;}
+  .item-count b{font-size:22px; color:var(--ink); font-weight:600;}
+
+  .back-link{background:none; border:none; font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:0.03em; color:var(--teal-dark); cursor:pointer; padding:0; margin-bottom:18px;}
+  .back-link:hover{color:var(--amber-deep);}
+  .detail-header{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid var(--line);}
+  .detail-header h2{font-family:'Fraunces',serif; font-size:clamp(22px,3vw,30px); font-weight:600; margin:0 0 4px;}
+  .detail-code{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--teal-dark); text-transform:uppercase; letter-spacing:0.08em; margin:0;}
+  .detail-count{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-soft); white-space:nowrap;}
+  .note{font-size:13.5px; color:var(--ink-soft); max-width:640px; margin:-8px 0 22px; line-height:1.5;}
+
+  .filter-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--shell-2); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:18px;}
+  .filter-bar input{flex:1 1 220px; min-width:160px; padding:9px 12px; border:1px solid var(--line); border-radius:7px; font-family:'Inter',sans-serif; font-size:14px; background:var(--white); color:var(--ink);}
+  .filter-bar select{flex:1 1 280px; max-width:100%; min-width:0; text-overflow:ellipsis; padding:9px 10px; border:1px solid var(--line); border-radius:7px; font-family:'Inter',sans-serif; font-size:13.5px; background:var(--white); color:var(--ink); cursor:pointer;}
+  .filter-bar input:focus, .filter-bar select:focus{outline:2px solid var(--teal); outline-offset:1px;}
+  .filter-bar button{background:none; border:1px solid var(--line); border-radius:7px; padding:9px 12px; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink-soft); cursor:pointer;}
+  .filter-bar button:hover{border-color:var(--amber); color:var(--amber-deep);}
+  .result-line{font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--ink-soft); margin:0 0 12px;}
+
+  .table-wrap{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);}
+  table{width:100%; border-collapse:collapse;}
+  thead th{text-align:left; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--shell); background:var(--purple); padding:11px 14px; cursor:pointer; user-select:none; white-space:nowrap;}
+  thead th:hover{background:var(--navy-deep);}
+  thead th .arrow{opacity:0.5; margin-left:4px; font-size:10px;}
+  thead th.active .arrow{opacity:1; color:var(--teal);}
+  tbody tr{border-bottom:1px solid var(--line); cursor:pointer;}
+  tbody tr:focus-visible{outline:2px solid var(--teal); outline-offset:-2px;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:#FAF8F2;}
+  tbody td{padding:13px 14px; font-size:14px; line-height:1.45; vertical-align:top;}
+  td.q-cell{width:60%;}
+  td.strategy-cell{color:var(--ink-soft); font-size:13px; width:40%;}
+  .empty-state{padding:48px 20px; text-align:center; color:var(--ink-soft);}
+  .empty-state .big{font-family:'Fraunces',serif; font-size:19px; color:var(--ink); margin-bottom:6px;}
+
+  .pill{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.03em; padding:3px 9px; border-radius:100px; white-space:nowrap;}
+  .pill-top{background:#F4E3C8; color:#8A5A18;}
+  .pill-high{background:#F7EAD3; color:var(--amber-deep);}
+  .pill-medium{background:#E3F0EE; color:var(--teal-dark);}
+  .pill-low{background:#EFEBE0; color:#7A7259;}
+  .pill-none{background:#EFEFEF; color:#8A8A8A;}
+
+  .modal-backdrop{position:fixed; inset:0; background:rgba(14,31,37,0.55); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; z-index:200; overflow-y:auto;}
+  .modal-panel{background:var(--white); border-radius:14px; max-width:680px; width:100%; padding:32px 30px 34px; box-shadow:0 20px 60px rgba(14,31,37,0.35); position:relative; margin-bottom:40px;}
+  .modal-close-btn{position:absolute; top:16px; right:16px; width:32px; height:32px; border:1px solid var(--line); border-radius:50%; background:var(--white); color:var(--ink-soft); font-size:18px; line-height:1; cursor:pointer;}
+  .modal-close-btn:hover{border-color:var(--amber); color:var(--amber-deep);}
+  .modal-eyebrow-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; padding-right:36px;}
+  .modal-id-badge{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--teal-dark); background:#EAF3F1; padding:3px 9px; border-radius:100px;}
+  .modal-question{font-family:'Fraunces',serif; font-size:clamp(20px,3vw,26px); font-weight:600; line-height:1.3; margin:0 0 6px; padding-right:36px;}
+  .modal-strategy-name{font-size:13.5px; color:var(--ink-soft); margin:0 0 18px;}
+  .modal-topics{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px;}
+  .topic-chip{background:var(--shell-2); border-radius:100px; padding:4px 11px; font-size:12px; color:var(--ink-soft);}
+  .modal-field{padding:14px 0; border-top:1px solid var(--line);}
+  .modal-field-label{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:5px;}
+  .modal-field-value{font-size:14px; line-height:1.55;}
+  .modal-field-value.pre{white-space:pre-line;}
+
+  .cite-link{color:var(--teal-dark); text-decoration:underline dotted; text-underline-offset:3px;}
+  .cite-link:hover{color:var(--amber-deep); text-decoration-style:solid;}
+  .cite-ext::after{content:"\2197"; font-size:0.8em; margin-left:2px;}
+
+  .ref-list{list-style:none; margin:0; padding:0; display:grid; gap:12px;}
+  .ref-entry{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow);}
+  .ref-text{font-size:14px; line-height:1.55; overflow-wrap:anywhere;}
+  .ref-text a, .ref-license a{color:var(--teal-dark);}
+  .ref-note{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-top:8px;}
+  .ref-license{margin-top:8px;}
+  .ref-license summary{cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft);}
+  .ref-license div{font-size:12.5px; line-height:1.5; color:var(--ink-soft); margin-top:6px; overflow-wrap:anywhere;}
+  .ref-empty{padding:36px 16px; text-align:center; color:var(--ink-soft);}
+
+  footer.site{max-width:1080px; margin:0 auto; padding:0 24px 60px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft);}
+
+  @media (max-width: 720px){
+    .table-wrap{border:none; background:none; box-shadow:none;}
+    table, thead, tbody, tr, td{display:block; width:100%;}
+    thead{display:none;}
+    tbody tr{background:var(--white); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:12px; padding:14px; box-shadow:var(--shadow);}
+    tbody td{padding:4px 0; border:none;}
+    td.q-cell{font-family:'Fraunces',serif; font-size:16px; font-weight:500; margin-bottom:8px;}
+    td.strategy-cell{display:flex; gap:6px; align-items:flex-start;}
+    td[data-label]::before{content:attr(data-label); font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); flex:0 0 auto; width:78px;}
+    .filter-bar{flex-direction:column; align-items:stretch;}
+    .filter-bar input, .filter-bar select{width:100%; flex:0 0 auto;}
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header class="site">
+  <div class="header-inner">
+    <img class="image_resized" style="float:right;margin-bottom:10px;margin-left:15px;width:150px;" src="https://www.pugetsoundinstitute.org/wp-content/themes/psi-bs5/assets/img/psi-square-logo.png" alt="Description">
+    <p class="eyebrow">Puget Sound Institute</p>
+    <h1 class="title">Grand Uncertainties Matrix</h1>
+    <p class="subtitle">The Grand Uncertainties Matrix (the "GUM") is a living catalog of the uncertainties, questions, and unknowns that hamper or impede Puget Sound recovery. Browse by implementation strategy, or search by keyword.</p>
+    <p class="updated-line"><span class="updated-dot" aria-hidden="true"></span><span id="updated"></span></p>
+    <p class="header-nav"><a class="header-link" href="#/references">References</a></p>
+  </div>
+  <span class="waterline" aria-hidden="true">
+    <svg viewBox="0 0 400 10" preserveAspectRatio="none"><path d="M0,5 Q10,0 20,5 T40,5 T60,5 T80,5 T100,5 T120,5 T140,5 T160,5 T180,5 T200,5 T220,5 T240,5 T260,5 T280,5 T300,5 T320,5 T340,5 T360,5 T380,5 T400,5" fill="none" stroke="#4F9C93" stroke-width="1.4" opacity="0.65"/></svg>
+  </span>
+</header>
+
+<main id="main">
+  <section id="view-loading" class="status-panel">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="big">Loading the latest uncertainties…</p>
+  </section>
+
+  <section id="view-error" class="status-panel hidden">
+    <p class="big">Couldn't load the data</p>
+    <p class="detail" id="error-detail"></p>
+  </section>
+
+  <section id="view-landing" class="hidden">
+    <form id="global-search-form" class="landing-search" role="search">
+      <input type="search" id="global-search-input" placeholder="Search all questions by keyword…" aria-label="Search all questions">
+      <button type="submit">Search</button>
+    </form>
+    <div class="grid-intro">
+      <h2>Browse by implementation strategy</h2>
+      <span class="count" id="strategy-total-count"></span>
+    </div>
+    <div class="card-grid" id="strategy-grid"></div>
+  </section>
+
+  <section id="view-detail" class="hidden">
+    <button class="back-link" id="back-btn"></button>
+    <div class="detail-header">
+      <div>
+        <p class="detail-code" id="detail-code"></p>
+        <h2 id="detail-name"></h2>
+      </div>
+      <span class="detail-count" id="detail-count"></span>
+    </div>
+    <div class="filter-bar">
+      <input type="search" id="search-input" placeholder="Search questions…" aria-label="Search questions">
+      <select id="filter-strategy" aria-label="Filter by strategy"></select>
+      <button id="clear-filters">Clear filters</button>
+    </div>
+    <p class="result-line" id="result-line"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-key="Question">Question <span class="arrow">↕</span></th>
+          <th data-key="Strategy Name">Strategy <span class="arrow">↕</span></th>
+        </tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-state hidden" id="empty-state">
+        <p class="big">No uncertainties match these filters</p>
+        <p>Try clearing a filter or adjusting your search.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-refs" class="hidden">
+    <button class="back-link" id="refs-back-btn">&larr; Back</button>
+    <div class="detail-header">
+      <div>
+        <p class="detail-code">Sources</p>
+        <h2>References</h2>
+      </div>
+      <span class="detail-count" id="refs-count"></span>
+    </div>
+    <p class="note">Sources cited in the question notes. In a question&rsquo;s detail view, citations that match an entry below link to the document when a link is available. For gray literature lacking a link, please contact the author of the Research Note or General Note in which the gray literature is cited.</p>
+    <div class="filter-bar">
+      <input type="search" id="refs-search" placeholder="Search references…" aria-label="Search references">
+      <button id="refs-clear">Clear</button>
+    </div>
+    <p class="result-line" id="refs-result-line"></p>
+    <ul class="ref-list" id="ref-list"></ul>
+  </section>
+</main>
+
+<footer class="site">
+  Data: Grand Uncertainties Matrix (public), Puget Sound Institute. "Chinook" placeholder rows excluded.
+</footer>
+
+<div class="modal-backdrop hidden" id="detail-modal">
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Question details">
+    <button class="modal-close-btn" id="modal-close-btn" aria-label="Close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // The workbook (.xlsx) with the tabs Uncertainties_All, References and Version.
+  // Keep it in the same folder as this page and replace the file to update the site,
+  // or put a full https:// address here (the host must allow cross-origin requests).
+  const XLSX_URL = 'grand-uncertainties-matrix.xlsx';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const label = s => s.replace('(B-IBI)', '(Benthic Index of Biotic Integrity)');
+  const STRAT = 'Implementation Strategy', PRIORITY = 'Priority Level (within IS)';
+
+  // ---------- read the .xlsx (a zip of XML files) ----------
+  async function readXlsx(buf, want){
+    const dv = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder(), files = {};
+    let e = u8.length - 22;
+    while(e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if(e < 0) throw new Error('the file is not a valid .xlsx workbook');
+    for(let n = dv.getUint16(e + 10, true), p = dv.getUint32(e + 16, true); n > 0; n--){
+      const nl = dv.getUint16(p + 28, true), skip = nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true), lh = dv.getUint32(p + 42, true);
+      const start = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true);
+      files[td.decode(u8.subarray(p + 46, p + 46 + nl))] = [dv.getUint16(p + 10, true), u8.subarray(start, start + dv.getUint32(p + 20, true))];
+      p += 46 + skip;
+    }
+    const xml = async name => {
+      const [method, data] = files[name] || [];
+      if(!data) return null;
+      const text = method === 0 ? td.decode(data) : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      return new DOMParser().parseFromString(text, 'application/xml');
+    };
+    const un = s => s.replace(/_x([0-9A-Fa-f]{4})_/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+    const joined = el => un([...el.getElementsByTagName('t')].map(t => t.textContent).join(''));
+    const wb = await xml('xl/workbook.xml'), rels = await xml('xl/_rels/workbook.xml.rels'), sst = await xml('xl/sharedStrings.xml');
+    const strings = sst ? [...sst.getElementsByTagName('si')].map(joined) : [], target = {}, out = {};
+    for(const r of rels.getElementsByTagName('Relationship')) target[r.getAttribute('Id')] = r.getAttribute('Target');
+    for(const s of wb.getElementsByTagName('sheet')){
+      const name = s.getAttribute('name'), t = target[s.getAttribute('r:id')];
+      if(!want.includes(name) || !t) continue;
+      const rows = [];
+      for(const c of (await xml(t.startsWith('/') ? t.slice(1) : 'xl/' + t)).getElementsByTagName('c')){
+        const [, letters, row] = /^([A-Z]+)(\d+)$/.exec(c.getAttribute('r'));
+        let col = 0;
+        for(const ch of letters) col = col * 26 + ch.charCodeAt(0) - 64;
+        const type = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+        (rows[row - 1] ||= [])[col - 1] = type === 'inlineStr' ? joined(c) : v ? (type === 's' ? strings[+v.textContent] : un(v.textContent)) : '';
+      }
+      out[name] = rows;
+    }
+    return out;
+  }
+
+  // ---------- references, and links from citations in the notes ----------
+  const ALIASES = { ecology: 'washington department of ecology', itrc: 'interstate technology and regulatory council', wdfw: 'washington department of fish and wildlife', epa: 'united states environmental protection agency' };
+  const LEAD = /^(see|also|adapted|from|the|and|in|by|per|of|as|cf|compare)$/i;
+  const NARRATIVE = /((?:[A-Z][\w'’-]*(?:\s+(?:and|&|of|for|the|in|on)\s+|\s+)){0,8}[A-Z][\w'’-]*(?:\s+et\s+al\.?)?)\s*\(((?:19|20)\d{2}[a-z]?)\)/g;
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/['’]s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\bwashington state department of\b/g, 'washington department of');
+  let refs = [], byYear = {};
+
+  function parseRef([text, license, note]){
+    text = text.trim(); license = (license || '').trim(); note = (note || '').trim();
+    const m = /\(((?:[A-Z][a-z]+\.?\s+)?)(\d{4})([a-z]?)(?=[,)\s])/.exec(text), nd = /\(n\.d\.\)/.exec(text);
+    const isNd = nd && (!m || nd.index < m.index), at = isNd ? nd.index : m ? m.index : text.length;
+    const authors = text.slice(0, at).replace(/[\s.,]+$/, '');
+    let first = authors.split(',')[0].replace(/\s+[A-Z]\.(?:\s?[A-Z]\.)*$/, '');
+    let personal = /^[^,]+,\s*[A-Z]\.?(?:\s?[A-Z]\.?)*\s*(?:[,&.]|$)/.test(authors);
+    const sm = !personal && /^([A-Z][\w'’-]+(?:\s[A-Z][\w'’-]+)?)\s+[A-Z]\.(?:\s?[A-Z]\.)*\s*[,&]/.exec(authors + ',');   // "Sobocinski K.L., ..."
+    if(sm){ personal = true; first = sm[1]; }
+    const u = /https?:\/\/[^\s<>"]+/.exec(text) || /accessed at the following link:\s*(https?:\/\/[^\s<>"]+)/i.exec(license);
+    return { text, license, note, personal, url: u && (u[1] || u[0]).replace(/[.,;:)\]]+$/, ''),
+      year: isNd ? 'nd' : m && m[2], suffix: isNd || !m ? '' : m[3],
+      an: norm(authors).replace(/^the /, ''), first: norm(first).replace(/^the /, ''),
+      ids: new Set((note.match(/\b[A-Z][A-Za-z-]*\s\d+\b/g) || []).map(s => s.toLowerCase())), search: (text + ' ' + note).toLowerCase() };
+  }
+
+  const personalMatch = (words, c) => {
+    const names = words.join(' ').split(/\s+and\s+|\s*&\s*|\s*,\s*/).map(norm).filter(Boolean);
+    return names[0] === c.first && names.slice(1).every(n => ` ${c.an} `.includes(` ${n} `));
+  };
+
+  function matchWords(words, yr, sfx, trimmed){
+    const p = norm(words.join(' ')), alias = ALIASES[p];
+    if(!p) return [];
+    return (byYear[yr] || []).filter(c => {
+      if(sfx && c.suffix !== sfx) return false;
+      const org = c.an === p || c.an.startsWith(p + ' ') || (alias && (c.an === alias || c.an.startsWith(alias + ' ')));
+      const per = c.personal && personalMatch(words, c);
+      return trimmed ? per || (org && words.length >= 2) : org || per;
+    });
+  }
+
+  // Which reference does "Breslow et al." + "2021" mean? (leading words like "See" are ignored)
+  function resolve(phrase, tok, id){
+    const [, yr, sfx = ''] = /^((?:19|20)\d{2})([a-z]?)$/.exec(tok) || (/^n\.?d\.?$/i.test(tok) ? [, 'nd'] : []);
+    if(!yr) return;
+    const found = [...phrase.matchAll(/\S+/g)];
+    let w = found.map(m => m[0]), offs = found.map(m => m.index), etAl = false;
+    if(w.length >= 2 && /^al\.?$/i.test(w.at(-1)) && /^et$/i.test(w.at(-2))){ etAl = true; w = w.slice(0, -2); offs = offs.slice(0, -2); }
+    if(w.length) w[w.length - 1] = w.at(-1).replace(/['’]s$/, '');
+    while(w.length && LEAD.test(w[0].replace(/[^A-Za-z]/g, ''))){ w.shift(); offs.shift(); }
+    for(let i = 0; i < w.length; i++){
+      let r = matchWords(w.slice(i), yr, sfx, i > 0);
+      if(!r.length) continue;
+      if(r.length > 1 && r.every(c => !c.personal)){   // "King County (2022)" = sole author; "King County et al." = with co-authors
+        const p = norm(w.slice(i).join(' ')), pick = r.filter(c => etAl ? c.an !== p : c.an === p);
+        if(pick.length) r = pick;
+      }
+      if(r.length > 1 && id){ const pick = r.filter(c => c.ids.has(String(id).toLowerCase())); if(pick.length === 1) r = pick; }
+      return { refs: r, offset: offs[i], query: (w.slice(i).join(' ').replace(/[,;()]/g, '') + ' ' + (yr === 'nd' ? '' : yr)).trim() };
+    }
+  }
+
+  // Finds "Breslow et al. (2021)" and "(Francis and James, 2023; Smith 2020a, 2020b)" style citations.
+  function findCitations(text){
+    const spans = [];
+    for(const g of text.matchAll(/\(([^()]*)\)/g)){
+      const inner = g[1], base = g.index + 1;
+      if(/personal communication/i.test(inner)) continue;
+      let last = 0, prev = '';
+      for(const y of inner.matchAll(/(?<![\d.\/-])\b((?:19|20)\d{2}[a-z]?|n\.d\.)(?![\d\/]|\.\d)/g)){
+        let seg = inner.slice(last, y.index), off = last;
+        const semi = seg.lastIndexOf(';');
+        if(semi >= 0){ seg = seg.slice(semi + 1); off += semi + 1; }
+        const lead = /^[\s,]*(?:and\s+)?/i.exec(seg)[0].length, phrase = seg.slice(lead).replace(/[\s,]+$/, '');
+        const sp = { tok: y[1], end: base + y.index + y[1].length };
+        last = y.index + y[1].length;
+        if(phrase){ Object.assign(sp, { phrase, start: base + off + lead }); prev = phrase; }
+        else if(prev) Object.assign(sp, { phrase: prev, reused: true, start: base + y.index });
+        else continue;
+        spans.push(sp);
+      }
+    }
+    for(const m of text.matchAll(NARRATIVE)) spans.push({ phrase: m[1], start: m.index, end: m.index + m[0].length, tok: m[2] });
+    return spans;
+  }
+
+  const anchor = (text, { refs, query }) => {
+    const [r] = refs, tip = refs.length === 1 ? r.text.slice(0, 280) : `${refs.length} possible matches — click to compare`;
+    return refs.length === 1 && r.url
+      ? `<a class="cite-link cite-ext" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">${esc(text)}</a>`
+      : `<a class="cite-link" href="#/references/${encodeURIComponent(query)}" title="${esc(tip)}">${esc(text)}</a>`;
+  };
+
+  // Escapes the note and wraps citations that match a reference in links.
+  function cite(text, id){
+    const hits = [];
+    for(const sp of findCitations(text)){
+      const r = resolve(sp.phrase, sp.tok, id);
+      if(r) hits.push({ start: sp.reused ? sp.start : sp.start + r.offset, end: sp.end, r });
+    }
+    hits.sort((a, b) => a.start - b.start || b.end - a.end);
+    let out = '', pos = 0;
+    for(const h of hits){
+      if(h.start < pos) continue;
+      out += esc(text.slice(pos, h.start)) + anchor(text.slice(h.start, h.end), h.r);
+      pos = h.end;
+    }
+    return out + esc(text.slice(pos));
+  }
+
+  const urls = t => {   // make web addresses in a reference clickable
+    let out = '', pos = 0;
+    for(const m of t.matchAll(/https?:\/\/[^\s<>"]+/g)){
+      const u = m[0].replace(/[.,;:)\]]+$/, '');
+      out += esc(t.slice(pos, m.index)) + `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`;
+      pos = m.index + u.length;
+    }
+    return out + esc(t.slice(pos));
+  };
+
+  // ---------- pages ----------
+  let all = [], byStrat = {}, nav = false, L = {}, shown = [];
+  const show = id => document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'view-' + id));
+  const PILL = { Top: 'top', High: 'high', Medium: 'medium', Low: 'low' };
+  const FIELDS = [   // [heading, spreadsheet column, keep line breaks, link citations]
+    ['Timeframe to resolve', 'Timeframe to Resolve'], ['Source of question/uncertainty', 'Source of Question/Uncertainty', 0, 1],
+    ['Date added', 'Date Added'], ['Uncertainty status', 'Uncertainty Status'], ['Prioritization source', 'Prioritization Source'],
+    ['Latest prioritization date', 'Latest Prioritization Date'], ['Status and prioritization notes', 'Status and Prioritization Notes', 1, 1],
+    ['Research notes', 'Research Notes', 1, 1], ['Research review date', 'Research Review Date'], ['General notes', 'General Notes', 1, 1]];
+
+  function route(){
+    closeModal();
+    let kind, arg = '';
+    try { [, kind, arg = ''] = /^#\/(\w+)(?:\/(.*))?$/.exec(location.hash) || []; arg = decodeURIComponent(arg); } catch { kind = null; }
+    if(kind === 'references'){ $('refs-search').value = arg; renderRefs(); show('refs'); }
+    else if(kind === 'strategy' && byStrat[arg]) showList('Implementation strategy', label(arg), byStrat[arg]);
+    else if(kind === 'search' && arg) showList('Search', '', all, arg);
+    else show('landing');
+    scrollTo(0, 0);
+  }
+
+  function showList(eyebrow, title, base, q = ''){
+    L = { title, base, q, strat: '', key: '', dir: 1 };
+    $('detail-code').textContent = eyebrow;
+    $('back-btn').textContent = title ? '← All strategies' : '← Home';
+    $('search-input').value = q;
+    $('filter-strategy').innerHTML = '<option value="">Strategy: all</option>' +
+      [...new Set(base.map(r => r['Strategy Name']).filter(Boolean))].sort().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    show('detail');
+    renderList();
+  }
+
+  function renderList(){
+    const s = L.q.trim().toLowerCase(), k = r => r[L.key].toLowerCase();
+    shown = L.base.filter(r => (!s || r.Question.toLowerCase().includes(s)) && (!L.strat || r['Strategy Name'] === L.strat));
+    if(L.key) shown = shown.slice().sort((a, b) => k(a) < k(b) ? -L.dir : k(a) > k(b) ? L.dir : 0);
+    $('detail-name').textContent = L.title || (s ? `“${L.q.trim()}”` : 'All questions');
+    $('detail-count').textContent = L.base.length + ' total';
+    $('result-line').textContent = `Showing ${shown.length} of ${L.base.length} question${L.base.length === 1 ? '' : 's'}`;
+    $('table-body').innerHTML = shown.map((r, i) => `<tr tabindex="0" role="button" aria-label="View full details" data-i="${i}"><td class="q-cell">${esc(r.Question)}</td><td class="strategy-cell" data-label="Strategy">${esc(r['Strategy Name'] || '—')}</td></tr>`).join('');
+    $('empty-state').classList.toggle('hidden', shown.length > 0);
+    document.querySelectorAll('thead th').forEach(th => {
+      th.classList.toggle('active', th.dataset.key === L.key);
+      th.querySelector('.arrow').textContent = th.dataset.key === L.key ? (L.dir > 0 ? '↑' : '↓') : '↕';
+    });
+  }
+
+  function renderRefs(){
+    const toks = $('refs-search').value.toLowerCase().split(/\s+/).filter(Boolean), list = refs.filter(r => toks.every(t => r.search.includes(t)));
+    $('refs-result-line').textContent = toks.length ? `Showing ${list.length} of ${refs.length} references` : '';
+    $('ref-list').innerHTML = list.map(r => `<li class="ref-entry"><div class="ref-text">${urls(r.text)}</div>` +
+      (r.note ? `<div class="ref-note">${esc(r.note)}</div>` : '') +
+      (r.license ? `<details class="ref-license"><summary>License information</summary><div>${urls(r.license)}</div></details>` : '') + '</li>').join('')
+      || '<li class="ref-empty">No references match your search.</li>';
+  }
+
+  function openModal(r){
+    const P = r[PRIORITY].toLowerCase().replace(/^./, c => c.toUpperCase()), topics = r['Topic(s)'].split(/,|\s\/\s/).map(t => t.trim()).filter(Boolean);
+    $('modal-body').innerHTML =
+      `<div class="modal-eyebrow-row">${r.ID ? `<span class="modal-id-badge">${esc(r.ID)}</span>` : ''}<span class="modal-id-badge">${esc(label(r[STRAT]))}</span>` +
+      (P ? `<span class="pill pill-${PILL[P] || 'none'}">${esc(P === 'No priority' ? P : P + ' priority')}</span>` : '') + '</div>' +
+      `<h3 class="modal-question">${esc(r.Question)}</h3>` +
+      (r['Strategy Name'] ? `<p class="modal-strategy-name">${esc(r['Strategy Name'])}</p>` : '') +
+      (topics.length ? `<div class="modal-topics">${topics.map(t => `<span class="topic-chip">${esc(t)}</span>`).join('')}</div>` : '') +
+      FIELDS.map(([head, key, pre, links]) => r[key] ? `<div class="modal-field"><div class="modal-field-label">${head}</div><div class="modal-field-value${pre ? ' pre' : ''}">${links ? cite(r[key], r.ID) : esc(r[key])}</div></div>` : '').join('');
+    $('detail-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    $('modal-close-btn').focus();
+  }
+  function closeModal(){ $('detail-modal').classList.add('hidden'); document.body.style.overflow = ''; }
+
+  // ---------- events ----------
+  addEventListener('hashchange', () => { nav = true; route(); });
+  $('back-btn').onclick = $('refs-back-btn').onclick = () => nav ? history.back() : (location.hash = '#/');
+  $('global-search-form').onsubmit = e => { e.preventDefault(); const q = $('global-search-input').value.trim(); if(q) location.hash = '#/search/' + encodeURIComponent(q); };
+  $('search-input').oninput = e => { L.q = e.target.value; renderList(); };
+  $('filter-strategy').onchange = e => { L.strat = e.target.value; renderList(); };
+  $('clear-filters').onclick = () => { L.q = L.strat = ''; $('search-input').value = $('filter-strategy').value = ''; renderList(); };
+  $('refs-search').oninput = renderRefs;
+  $('refs-clear').onclick = () => { $('refs-search').value = ''; renderRefs(); };
+  document.querySelectorAll('thead th').forEach(th => th.onclick = () => { L.dir = L.key === th.dataset.key ? -L.dir : 1; L.key = th.dataset.key; renderList(); });
+  const open = e => { const tr = e.target.closest('tr'); if(tr) openModal(shown[tr.dataset.i]); };
+  $('table-body').onclick = open;
+  $('table-body').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(e); } };
+  $('modal-close-btn').onclick = closeModal;
+  $('detail-modal').onclick = e => { if(e.target === $('detail-modal')) closeModal(); };
+  document.onkeydown = e => { if(e.key === 'Escape') closeModal(); };
+
+  // ---------- load the workbook ----------
+  (async () => {
+    const res = await fetch(XLSX_URL, { cache: 'no-cache' });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const wb = await readXlsx(await res.arrayBuffer(), ['Uncertainties_All', 'References', 'Version']);
+    for(const tab of ['Uncertainties_All', 'References', 'Version']) if(!wb[tab]) throw new Error(`the workbook has no "${tab}" tab`);
+
+    const keys = Array.from(wb.Uncertainties_All[0], h => String(h ?? '').trim());   // column headings
+    all = wb.Uncertainties_All.slice(1).map(r => Object.fromEntries(keys.map((k, i) => [k, String(r?.[i] ?? '').trim()])))
+      .filter(r => r.Question && r[STRAT] && !/^chinook/i.test(r[STRAT]) && !/^\d+(\.\d+)?$/.test(r.Question));   // skips placeholder and totals rows
+    all.forEach(r => (byStrat[r[STRAT]] ||= []).push(r));
+    const names = Object.keys(byStrat).sort((a, b) => label(a).localeCompare(label(b)));
+    $('strategy-total-count').textContent = `${all.length} questions across ${names.length} strategies`;
+    $('strategy-grid').innerHTML = names.map(n => `<a class="item-card" href="#/strategy/${encodeURIComponent(n)}"><span class="item-name">${esc(label(n))}</span><span class="item-count"><b>${byStrat[n].length}</b> question${byStrat[n].length === 1 ? '' : 's'}</span></a>`).join('');
+
+    const head = wb.References.findIndex(r => String(r?.[0] ?? '').trim() === 'References' && /licen/i.test(r[1] || ''));
+    refs = wb.References.slice(head + 1).filter(r => r?.[0] && String(r[0]).trim()).map(parseRef);
+    refs.forEach(r => r.year && (byYear[r.year] ||= []).push(r));
+    $('refs-count').textContent = `${refs.length} reference${refs.length === 1 ? '' : 's'}`;
+
+    const v = String(wb.Version[2]?.[0] ?? '').trim();   // "Last updated" = cell A3 of the Version tab
+    $('updated').textContent = v ? 'Last updated ' + (isNaN(v) ? v : new Date((v - 25569) * 864e5).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })) : '';
+    route();
+  })().catch(err => {
+    $('error-detail').textContent = `The spreadsheet "${XLSX_URL}" could not be loaded (${err.message || err}).`;
+    show('error');
+  });
+})();
+</script>
+</body>
+</html>
